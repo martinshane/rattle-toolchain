@@ -19,6 +19,21 @@ from source, and that takes 4–6 hours on a 12-core machine with 32 GiB of RAM.
 This repo exists so that build happens once, in the open, and every project
 can reuse the result.
 
+## How this was built
+
+Shane Martin asked for a prebuilt compiler so people could try
+[rattle-web](https://github.com/martinshane/rattle-web) without building
+Rattle first. He approved sharing it in a separate repository. Claude and
+Codex helped write the build recipe and document the results.
+
+**Why not just update the dependency?** The license collector failed when
+Cargo refused to select `serde_core 1.0.229`, a version the registry had
+yanked. Changing versions would have collected notices for a different
+dependency. Instead, a [build-stage patch](patches/README.md) reuses
+upstream's lockfile. The collector went from exit 1 to exit 0 and listed
+the original version among 25 crates. The final image starts from the
+unpatched source checkout.
+
 ## What the image contains
 
 - A pristine checkout of `anthropics/rattle` at revision
@@ -69,7 +84,8 @@ compared with anyone else's build.
 
 ## Provenance
 
-Everything the build downloads is pinned:
+The recipe pins the following inputs. The [Dockerfile](Dockerfile) installs
+Ubuntu packages through APT without pinning their individual versions.
 
 | Input | Pin |
 |---|---|
@@ -83,10 +99,8 @@ Everything the build downloads is pinned:
 The full values are in the `Dockerfile`. The final stage writes a
 `SHA256SUMS` file covering the compiler and the proof pack and re-checks it.
 
-These are **published build instructions with pinned inputs**. The compiler
-binary matches independent bootstraps (above). The image as a whole is not
-yet a *reproducible* build: nobody else has rebuilt the image and compared
-the result.
+The compiler binary matches independent bootstraps (above). We have no
+independent rebuild of the full image to compare against.
 
 ## Trust model
 
