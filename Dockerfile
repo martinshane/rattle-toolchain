@@ -154,8 +154,20 @@ RUN [[ "${BAZELISK_VERIFY_SHA256}" =~ ^[a-f0-9]{64}$ ]] \
 
 # Fail early if upstream's license collector cannot assemble the notices.
 # It needs Cargo metadata, the installed Rust target and network access.
+#
+# Documented patch (patches/README.md): at rev 3237c149, notices.sh resolves
+# each crate without a lock file, and crates.io has since yanked
+# serde_core 1.0.229, so resolution fails. The patch reuses upstream's own
+# antt/Cargo.lock for that per-crate step (yanked versions stay usable from a
+# lock file). It changes no crate versions and only exists in this build stage;
+# the distributed image copies the pristine checkout.
 
-RUN ./bootstrap/notices.sh \
+COPY patches/notices-keep-locked-versions.patch /tmp/notices.patch
+
+RUN git -C /opt/rattle apply --check /tmp/notices.patch \
+    && git -C /opt/rattle apply /tmp/notices.patch \
+    && rm /tmp/notices.patch \
+    && ./bootstrap/notices.sh \
     && test -s build/notices/README.md \
     && test -f build/notices/rattle/bootstrap/LICENSE-MUSL \
     && test -f build/notices/rattle/bootstrap/LICENSE-LIBUNWIND
