@@ -3,9 +3,10 @@
 A container image recipe for a prebuilt [Rattle](https://github.com/anthropics/rattle)
 compiler on Linux amd64, pinned to one exact upstream revision.
 
-> **Status: work in progress. No image has been released yet.**
-> The recipe is written. It has not yet been built end to end, and no
-> image has been pushed to `ghcr.io`.
+> **Status: built and pushed as a PRIVATE package (2026-12-19).**
+> The recipe below was built end to end with kaniko (no Docker daemon) on a
+> 32 vCPU RunPod CPU pod and pushed to `ghcr.io` as a private package. It is
+> not public yet, and nobody has independently rebuilt it (see Provenance).
 
 Anthropic does not publish prebuilt Rattle compilers. The compiler is built
 from source, and that takes 4–6 hours on a 12-core machine with 32 GiB of RAM.
@@ -29,7 +30,27 @@ can reuse the result.
 The Rust toolchain, Bazelisk and intermediate bootstrap stages are used to
 build the image and are left out of the final image.
 
-Planned tag: `ghcr.io/martinshane/rattle-toolchain:<upstream revision>`
+Tag: `ghcr.io/martinshane/rattle-toolchain:<upstream revision>`
+
+## Built image (private)
+
+| Field | Value |
+|---|---|
+| Image | `ghcr.io/martinshane/rattle-toolchain:3237c1496bb7566637d2bacf51c67d8c984d4e56` |
+| Manifest digest | `sha256:31c9d8ccd5b2340cdeeaab08a767a8aa426a063632bd0c123c2c7d358234e137` |
+| Platform | `linux/amd64`, 4 layers, 1,176,273,271 bytes compressed |
+| Recipe commit | `0f6d556` (this repo) |
+| Builder | kaniko `v1.29.3-debug` (osscontainertools, pinned by digest), `--no-push`, OCI layout exported, then pushed with crane 0.22.1 |
+| Compiler `rattle` SHA-256 | `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` |
+| Proof pack `checked.tar.gz` SHA-256 | `5e7eba556b6e8ea40790132df99c77328b25a58ea0beb02f2bbf1f9613d0f785` |
+
+The image's `/opt/rattle/rattle/build/SHA256SUMS` (compiler + 38 proof-pack
+tarballs) is byte-for-byte identical to the one from an earlier, separate
+native (non-container) build of the same upstream revision on a different
+pod. Both builds ran on the same kind of machine with the same recipe, so
+this is a consistency check by the same builder, not an independent
+reproduction. Every blob was hash-checked on download, and the registry
+manifest was compared with the local one after the push.
 
 ## Provenance
 
