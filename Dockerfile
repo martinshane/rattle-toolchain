@@ -179,8 +179,12 @@ RUN JOBS="${BOOTSTRAP_JOBS}" ./bootstrap.sh \
     && test -x build/rattle
 
 # Produce upstream's own checked proof distribution.
+# pack-checked.sh is the only bootstrap step that starts a Bazel server.
+# Stop it so no daemon keeps writing while the builder snapshots this layer
+# (daemonless builders such as kaniko snapshot the live filesystem).
 
 RUN ./bootstrap/pack-checked.sh \
+    && bazel shutdown \
     && test -s build/checked.tar.gz \
     && tar -xzf build/checked.tar.gz -C build \
     && test -d build/checked \
