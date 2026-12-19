@@ -3,17 +3,22 @@
 A container image recipe for a prebuilt [Rattle](https://github.com/anthropics/rattle)
 compiler on Linux amd64, pinned to one exact upstream revision.
 
-> **Status: built and pushed as a PRIVATE package (2026-12-19).**
+> **Status: built and published on ghcr.io (2026-12-19).**
 > The recipe below was built end to end with kaniko (no Docker daemon) on a
-> 32 vCPU RunPod CPU pod and pushed to `ghcr.io` as a private package. It is
-> not public yet, and nobody has independently rebuilt it (see Provenance).
+> 32 vCPU RunPod CPU pod and pushed to `ghcr.io`. Nobody has independently
+> rebuilt it yet (see Provenance).
+>
+> ```bash
+> docker pull --platform linux/amd64 \
+>   ghcr.io/martinshane/rattle-toolchain@sha256:31c9d8ccd5b2340cdeeaab08a767a8aa426a063632bd0c123c2c7d358234e137
+> ```
 
 Anthropic does not publish prebuilt Rattle compilers. The compiler is built
 from source, and that takes 4–6 hours on a 12-core machine with 32 GiB of RAM.
 This repo exists so that build happens once, in the open, and every project
 can reuse the result.
 
-## What the image will contain
+## What the image contains
 
 - A pristine checkout of `anthropics/rattle` at revision
   `3237c1496bb7566637d2bacf51c67d8c984d4e56`
@@ -32,7 +37,7 @@ build the image and are left out of the final image.
 
 Tag: `ghcr.io/martinshane/rattle-toolchain:<upstream revision>`
 
-## Built image (private)
+## Built image
 
 | Field | Value |
 |---|---|
@@ -96,8 +101,11 @@ per job.
 ## Used by
 
 - [`rattle-web`](https://github.com/martinshane/rattle-web): a website
-  starter with proven HTML escaping (work in progress)
-- Planned for the rest of the library series (`rattle-sha256` and others)
+  starter with a proven HTTP request parser and proven HTML text escaping;
+  its site image is built `FROM` this image, pinned by digest
+- [`rattle-sha256`](https://github.com/martinshane/rattle-sha256): a
+  verified SHA-256 library, checked with the same compiler build
+  (compiler SHA-256 `f33002fb…747e0`)
 
 ## License
 
