@@ -5,8 +5,9 @@ compiler on Linux amd64, pinned to one exact upstream revision.
 
 > **Status: built and published on ghcr.io (2026-12-19).**
 > The recipe below was built end to end with kaniko (no Docker daemon) on a
-> 32 vCPU RunPod CPU pod and pushed to `ghcr.io`. Nobody has independently
-> rebuilt it yet (see Provenance).
+> 32 vCPU RunPod CPU pod and pushed to `ghcr.io`. The compiler inside it is
+> byte-identical to independent bootstraps of the same upstream revision
+> (see Provenance); the image as a whole has not been rebuilt by anyone else.
 >
 > ```bash
 > docker pull --platform linux/amd64 \
@@ -57,6 +58,15 @@ this is a consistency check by the same builder, not an independent
 reproduction. Every blob was hash-checked on download, and the registry
 manifest was compared with the local one after the push.
 
+**Independent match for the compiler.** The `rattle` binary's SHA-256,
+`f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`, is the
+same hash that several people reported from their own bootstraps of
+unchanged upstream `3237c1496` in
+[anthropics/rattle#13](https://github.com/anthropics/rattle/issues/13)
+(checked 2026-12-19). So the compiler binary is independently reproduced.
+The other files in the image (proof pack, notices, Bazel) have not been
+compared with anyone else's build.
+
 ## Provenance
 
 Everything the build downloads is pinned:
@@ -73,9 +83,10 @@ Everything the build downloads is pinned:
 The full values are in the `Dockerfile`. The final stage writes a
 `SHA256SUMS` file covering the compiler and the proof pack and re-checks it.
 
-These are **published build instructions with pinned inputs**. They are not
-yet a *reproducible* build: nobody has independently rebuilt the image and
-compared the result. This README will say so once someone has.
+These are **published build instructions with pinned inputs**. The compiler
+binary matches independent bootstraps (above). The image as a whole is not
+yet a *reproducible* build: nobody else has rebuilt the image and compared
+the result.
 
 ## Trust model
 
